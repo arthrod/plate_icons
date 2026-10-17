@@ -350,10 +350,21 @@ function IconTile({
 	tileClassName: string;
 }) {
 	const { Component } = entry;
+	const [copyStatus, setCopyStatus] = useState<"idle" | "ok" | "error">("idle");
 
 	const copyText = async (text: string) => {
-		if (!navigator.clipboard) return;
-		await navigator.clipboard.writeText(text);
+		if (!navigator.clipboard) {
+			setCopyStatus("error");
+			return;
+		}
+		try {
+			await navigator.clipboard.writeText(text);
+			setCopyStatus("ok");
+		} catch {
+			setCopyStatus("error");
+		} finally {
+			window.setTimeout(() => setCopyStatus("idle"), 1200);
+		}
 	};
 
 	const iconProps =
@@ -390,7 +401,11 @@ function IconTile({
 					onClick={() => copyText(entry.exportName)}
 					title="Copy export name"
 				>
-					Copy
+					{copyStatus === "ok"
+						? "Copied"
+						: copyStatus === "error"
+							? "Failed"
+							: "Copy"}
 				</button>
 			</div>
 		</div>

@@ -71,7 +71,6 @@ function entriesForLibrary(
 
 	for (const [exportName, value] of Object.entries(mod)) {
 		if (ignored.has(exportName)) continue;
-		if (library === "phosphor" && !exportName.endsWith("Icon")) continue;
 		if (!isRenderableReactComponent(value)) continue;
 		out.push({ library, exportName, Component: value });
 	}
